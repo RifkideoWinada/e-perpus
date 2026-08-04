@@ -1,0 +1,25 @@
+# Menonaktifkan Directory Listing (Mencegah pengunjung melihat daftar file di dalam folder)
+Options -Indexes
+
+# Mengaktifkan symbolic links
+Options +FollowSymLinks
+
+# Mengaktifkan modul Rewrite Engine untuk manipulasi URL
+RewriteEngine On
+
+# Memeriksa apakah URL yang diminta BUKAN sebuah direktori fisik yang ada (d = directory)
+RewriteCond %{REQUEST_FILENAME} !-d
+
+# Memeriksa apakah URL yang diminta BUKAN sebuah file fisik yang ada (f = file)
+RewriteCond %{REQUEST_FILENAME} !-f
+
+# Jika kondisi di atas terpenuhi (URL bukan file/folder asli), 
+# maka arahkan seluruh request ke index.php dan masukkan URL tersebut ke dalam parameter GET 'url'.
+# [QSA] = Query String Append (Tetap mempertahankan parameter GET yang ada misal: ?id=1)
+# [L] = Last (Menghentikan proses rule rewrite selanjutnya)
+RewriteRule ^(.*)$ index.php?url=$1 [QSA,L]
+
+# Mengamankan file .env, .htaccess, dan file konfigurasi lainnya agar tidak bisa diakses langsung via browser
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
